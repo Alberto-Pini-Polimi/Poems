@@ -1,0 +1,54 @@
+[
+    {
+        "id": "aut_001",
+        "name": "Dante Alighieri",
+        "role": "Il Sommo Poeta",
+        "bio": "Padre della lingua italiana, autore della Divina Commedia. La sua opera spazia dalla politica alla teologia.",
+        "poems": [
+            {
+                "id": "poem_dante_1",
+                "title": "Tanto gentile e tanto onesta pare",
+                "year": 1290,
+                "text": `Tanto gentile e tanto onesta pare\nla donna mia, quand'ella altrui saluta,\nch'ogne lingua deven tremando muta,\ne li occhi no l'ardiscon di guardare.\n\nElla si va, sentendosi laudare,\nbenignamente d'umiltà vestuta;\ne par che sia una cosa venuta\nda cielo in terra a miracol mostrare.`,
+                "explanation": "Questo sonetto è il manifesto dello Stilnovo. Dante descrive Beatrice non come una donna terrena, ma come un 'miracolo' sceso dal cielo. \n\n'Gentile' significa nobile d'animo, 'onesta' significa piena di decoro. L'apparizione della donna ha un effetto paralizzante e beatifico su chi la osserva, elevando l'anima verso Dio. Non c'è desiderio fisico, solo ammirazione spirituale."
+            },
+            {
+                "id": "poem_dante_2",
+                "title": "Inferno - Canto I (Incipit)",
+                "year": 1300,
+                "text": `Nel mezzo del cammin di nostra vita\nmi ritrovai per una selva oscura,\nché la diritta via era smarrita.\n\nAhi quanto a dir qual era è cosa dura\nesta selva selvaggia e aspra e forte\nche nel pensier rinova la paura!`,
+                "explanation": "L'inizio del viaggio ultraterreno. La 'selva oscura' rappresenta il peccato e la confusione morale in cui Dante (e l'umanità) cade a metà della vita (35 anni). \n\nLa 'diritta via' è la via del bene e della virtù. Il linguaggio è aspro ('esta selva selvaggia') per trasmettere l'orrore e lo smarrimento fisico e spirituale del poeta prima dell'arrivo di Virgilio."
+            }
+        ]
+    },
+    {
+        "id": "aut_002",
+        "name": "Emily Dickinson",
+        "role": "Poetessa Americana",
+        "bio": "Nota per la sua vita reclusa e la sua poesia innovativa, caratterizzata da punteggiatura non convenzionale e temi profondi.",
+        "poems": [
+            {
+                "id": "poem_emily_1",
+                "title": "Hope is the thing with feathers",
+                "year": 1861,
+                "text": `Hope is the thing with feathers -\nThat perches in the soul -\nAnd sings the tune without the words -\nAnd never stops - at all -\n\nAnd sweetest - in the Gale - is heard -\nAnd sore must be the storm -\nThat could abash the little Bird\nThat kept so many warm -`,
+                "explanation": "In questa poesia, la Dickinson usa una metafora estesa paragonando la speranza a un uccellino ('thing with feathers').\n\nLa speranza vive nell'anima, canta una canzone senza parole (è un sentimento, non un pensiero logico) e non si ferma mai, nemmeno durante le tempeste della vita. È un inno alla resilienza dello spirito umano."
+            }
+        ]
+    },
+    {
+        "id": "aut_003",
+        "name": "Giacomo Leopardi",
+        "role": "Poeta e Filosofo",
+        "bio": "Uno dei più grandi poeti dell'Ottocento, noto per il suo pessimismo cosmico e la ricerca della felicità.",
+        "poems": [
+            {
+                "id": "poem_leo_1",
+                "title": "L'Infinito",
+                "year": 1819,
+                "text": `Sempre caro mi fu quest'ermo colle,\ne questa siepe, che da tanta parte\ndell'ultimo orizzonte il guardo esclude.\nMa sedendo e mirando, interminati\nspazi di là da quella, e sovrumani\nsilenzi, e profondissima quiete\nio nel pensier mi fingo...`,
+                "explanation": "L'Infinito è la rappresentazione del desiderio umano di superare i limiti fisici. La siepe impedisce la vista reale, costringendo il poeta a usare l'immaginazione.\n\nIl contrasto è tra il finito (la siepe, il colle) e l'infinito immaginato (interminati spazi). Non è un infinito religioso, ma spaziale e temporale, in cui il pensiero del poeta 'annega' dolcemente ('il naufragar m'è dolce')."
+            }
+        ]
+    }
+]

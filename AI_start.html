@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Poetry App</title>
+    
+    <!-- Tailwind CSS per lo styling veloce -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font eleganti da Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;0,700;1,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* Configurazioni Base */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fafaf9; /* Stone-50 */
+            color: #292524; /* Stone-800 */
+            -webkit-tap-highlight-color: transparent; /* Rimuove il flash blu su Android al tocco */
+        }
+
+        /* Tipografia specifica per le poesie */
+        .poem-font {
+            font-family: 'Merriweather', serif;
+        }
+
+        /* Nascondi scrollbar ma permetti scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Animazioni semplici */
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tab attivo */
+        .tab-active {
+            border-bottom: 2px solid #44403c; /* Stone-700 */
+            color: #1c1917;
+            font-weight: 600;
+        }
+        .tab-inactive {
+            color: #a8a29e;
+            border-bottom: 2px solid transparent;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- App Container -->
+    <div id="app" class="max-w-md mx-auto min-h-screen bg-stone-50 flex flex-col relative shadow-2xl">
+        <!-- Il contenuto verrà iniettato qui via JavaScript -->
+    </div>
+
+    <script>
+        // --- 1. JSON DATA STRUCTURE (MOCK UP) ---
+        const fs = require('fs');
+        const data = fs.readFileSync('poems.json');
+        const DATA_SOURCE = JSON.parse(data);
+
+        // --- 2. STATE MANAGEMENT ---
+        let appState = {
+            view: 'home', // 'home', 'author', 'poem'
+            selectedAuthorId: null,
+            currentPoemIndex: 0,
+            tab: 'text' // 'text' o 'explanation'
+        };
+
+        const appContainer = document.getElementById('app');
+
+        // --- 3. RENDER FUNCTIONS ---
+
+        function render() {
+            appContainer.innerHTML = '';
+            
+            if (appState.view === 'home') {
+                renderHome();
+            } else if (appState.view === 'author') {
+                renderAuthorList();
+            } else if (appState.view === 'poem') {
+                renderPoemReader();
+            }
+        }
+
+        // VIEW: HOME
+        function renderHome() {
+            // Header
+            const header = document.createElement('header');
+            header.className = "p-6 bg-white/80 sticky top-0 backdrop-blur-md z-10 border-b border-stone-200";
+            header.innerHTML = `
+                <h1 class="text-2xl font-serif font-bold text-stone-800">Antologia</h1>
+                <p class="text-sm text-stone-500 mt-1">Scegli un autore per iniziare</p>
+            `;
+
+            // List Container
+            const list = document.createElement('div');
+            list.className = "flex-1 p-4 space-y-4 overflow-y-auto fade-in pb-10";
+
+            DATA_SOURCE.forEach(author => {
+                const card = document.createElement('div');
+                card.className = "bg-white p-5 rounded-xl shadow-sm border border-stone-100 flex items-center gap-4 active:scale-95 transition-transform cursor-pointer";
+                card.onclick = () => {
+                    appState.selectedAuthorId = author.id;
+                    appState.view = 'author';
+                    render();
+                };
+
+                // Generiamo un avatar placeholder con le iniziali
+                const initials = author.name.split(' ').map(n => n[0]).join('').substring(0,2);
+                
+                card.innerHTML = `
+                    <div class="w-12 h-12 rounded-full bg-stone-200 flex items-center justify-center text-stone-600 font-serif font-bold text-lg shrink-0">
+                        ${initials}
+                    </div>
+                    <div>
+                        <h2 class="font-serif text-lg font-semibold text-stone-800 leading-tight">${author.name}</h2>
+                        <p class="text-xs font-bold uppercase tracking-wider text-stone-400 mt-1">${author.role}</p>
+                    </div>
+                    <div class="ml-auto text-stone-300">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+
+            appContainer.appendChild(header);
+            appContainer.appendChild(list);
+        }
+
+        // VIEW: AUTHOR POEM LIST
+        function renderAuthorList() {
+            const author = DATA_SOURCE.find(a => a.id === appState.selectedAuthorId);
+            if (!author) return goHome();
+
+            // Navbar
+            const nav = document.createElement('nav');
+            nav.className = "p-4 flex items-center gap-3 bg-white border-b border-stone-200 sticky top-0 z-10";
+            nav.innerHTML = `
+                <button id="backBtn" class="p-2 -ml-2 rounded-full hover:bg-stone-100 text-stone-600">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                </button>
+                <div>
+                    <h2 class="font-serif font-bold text-lg leading-none">${author.name}</h2>
+                    <span class="text-xs text-stone-400">${author.poems.length} Opere disponibili</span>
+                </div>
+            `;
+            // Bio Section
+            const bio = document.createElement('div');
+            bio.className = "p-6 bg-stone-100 border-b border-stone-200";
+            bio.innerHTML = `<p class="text-stone-600 text-sm leading-relaxed italic">"${author.bio}"</p>`;
+
+            // List
+            const list = document.createElement('div');
+            list.className = "flex-1 p-2 overflow-y-auto fade-in pb-10";
+
+            author.poems.forEach((poem, index) => {
+                const item = document.createElement('div');
+                item.className = "p-4 border-b border-stone-200 last:border-0 hover:bg-white active:bg-stone-100 transition cursor-pointer";
+                item.onclick = () => {
+                    appState.currentPoemIndex = index;
+                    appState.view = 'poem';
+                    appState.tab = 'text'; // Reset tab to text when opening a poem
+                    render();
+                };
+                item.innerHTML = `
+                    <h3 class="font-serif text-lg text-stone-800">${poem.title}</h3>
+                    <p class="text-xs text-stone-400 mt-1">Anno: ${poem.year || 'N/A'}</p>
+                `;
+                list.appendChild(item);
+            });
+
+            appContainer.appendChild(nav);
+            appContainer.appendChild(bio);
+            appContainer.appendChild(list);
+
+            document.getElementById('backBtn').onclick = () => {
+                appState.view = 'home';
+                appState.selectedAuthorId = null;
+                render();
+            };
+        }
+
+        // VIEW: POEM READER
+        function renderPoemReader() {
+            const author = DATA_SOURCE.find(a => a.id === appState.selectedAuthorId);
+            const poem = author.poems[appState.currentPoemIndex];
+            
+            // Navbar
+            const nav = document.createElement('nav');
+            nav.className = "px-4 py-3 flex items-center justify-between bg-stone-50 border-b border-stone-200 sticky top-0 z-20";
+            nav.innerHTML = `
+                <button id="backToList" class="p-2 -ml-2 text-stone-500 hover:text-stone-900">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                </button>
+                <div class="text-center">
+                    <span class="text-xs font-bold uppercase tracking-widest text-stone-400">${author.name}</span>
+                </div>
+                <div class="w-8"></div> <!-- Spacer -->
+            `;
+
+            // Title Area
+            const header = document.createElement('div');
+            header.className = "pt-6 px-6 text-center bg-stone-50";
+            header.innerHTML = `
+                <h1 class="text-2xl md:text-3xl font-serif font-bold text-stone-900 leading-tight mb-2">${poem.title}</h1>
+            `;
+
+            // TABS (Text vs Explanation)
+            const tabs = document.createElement('div');
+            tabs.className = "flex border-b border-stone-200 mt-6 mx-4";
+            
+            const tabTextClass = appState.tab === 'text' ? 'tab-active' : 'tab-inactive';
+            const tabExplClass = appState.tab === 'explanation' ? 'tab-active' : 'tab-inactive';
+
+            tabs.innerHTML = `
+                <button id="tabText" class="flex-1 pb-3 text-sm font-medium transition ${tabTextClass}">
+                    Poesia
+                </button>
+                <button id="tabExpl" class="flex-1 pb-3 text-sm font-medium transition ${tabExplClass}">
+                    Analisi
+                </button>
+            `;
+
+            // Content Area
+            const content = document.createElement('div');
+            content.className = "flex-1 overflow-y-auto p-6 pb-24 fade-in"; // pb-24 for footer space
+
+            if (appState.tab === 'text') {
+                content.innerHTML = `
+                    <div class="poem-font text-lg md:text-xl text-stone-800 leading-loose whitespace-pre-wrap text-center">
+                        ${poem.text}
+                    </div>
+                `;
+            } else {
+                content.innerHTML = `
+                    <div class="bg-white p-6 rounded-lg border border-stone-200 shadow-sm">
+                        <h3 class="font-bold text-stone-900 mb-4 flex items-center gap-2">
+                            <svg class="w-5 h-5 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Spiegazione e Analisi
+                        </h3>
+                        <div class="text-base text-stone-600 leading-relaxed font-sans whitespace-pre-wrap">
+                            ${poem.explanation || "Nessuna spiegazione disponibile per questa poesia."}
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Footer Navigation (Arrows)
+            const footer = document.createElement('footer');
+            footer.className = "fixed bottom-0 left-0 w-full bg-white/90 backdrop-blur border-t border-stone-200 p-4 flex justify-between items-center max-w-md mx-auto left-0 right-0";
+            
+            const isFirst = appState.currentPoemIndex === 0;
+            const isLast = appState.currentPoemIndex === author.poems.length - 1;
+
+            footer.innerHTML = `
+                <button id="prevBtn" class="flex items-center gap-1 px-4 py-2 rounded-full hover:bg-stone-100 disabled:opacity-30 disabled:cursor-not-allowed transition text-stone-700" ${isFirst ? 'disabled' : ''}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                    Prev
+                </button>
+                <span class="text-xs font-mono text-stone-400">${appState.currentPoemIndex + 1} / ${author.poems.length}</span>
+                <button id="nextBtn" class="flex items-center gap-1 px-4 py-2 rounded-full hover:bg-stone-100 disabled:opacity-30 disabled:cursor-not-allowed transition text-stone-700" ${isLast ? 'disabled' : ''}>
+                    Next
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+            `;
+
+            appContainer.appendChild(nav);
+            appContainer.appendChild(header);
+            appContainer.appendChild(tabs);
+            appContainer.appendChild(content);
+            appContainer.appendChild(footer);
+
+            // Event Listeners
+            document.getElementById('backToList').onclick = () => {
+                appState.view = 'author';
+                render();
+            };
+
+            document.getElementById('tabText').onclick = () => {
+                appState.tab = 'text';
+                render();
+            };
+            document.getElementById('tabExpl').onclick = () => {
+                appState.tab = 'explanation';
+                render();
+            };
+
+            document.getElementById('prevBtn').onclick = () => {
+                if (!isFirst) {
+                    appState.currentPoemIndex--;
+                    render();
+                }
+            };
+
+            document.getElementById('nextBtn').onclick = () => {
+                if (!isLast) {
+                    appState.currentPoemIndex++;
+                    render();
+                }
+            };
+        }
+
+        // --- INIT ---
+        render(); // Start app
+
+    </script>
+</body>
+</html>
